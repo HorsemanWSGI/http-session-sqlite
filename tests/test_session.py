@@ -65,3 +65,40 @@ def test_flush():
     sessions = list(store)
     assert len(sessions) == 1
     assert sessions[0]['sid'] == 'foo'
+
+
+def test_missing():
+    store = SQLiteStore(sqlite3.connect(":memory:"), 300)
+    store.set('test', {'this': 'is a session'})
+    store.delete('test')
+    assert store.get('test') == {}
+
+
+def test_TTL():
+    assert SQLiteStore(sqlite3.connect(":memory:"), 300).TTL == 300
+
+
+def test_no_TTL():
+    store = SQLiteStore(sqlite3.connect(":memory:"), 0)
+
+    with freeze_time('2021-10-22 21:00:00'):
+        store.set('test', {'this': 'is a session'})
+
+    with freeze_time('2031-10-22 21:00:00'):
+        store.flush_expired_sessions()
+        assert store.get('test') == {'this': 'is a session'}
+        store.touch('test')
+        session, = store
+        assert session['mtime'] == 1950469200
+
+
+def test_TTL_warning(caplog):
+    SQLiteStore(sqlite3.connect(":memory:"), 300)
+    assert caplog.records == []
+
+    SQLiteStore(sqlite3.connect(":memory:"), 0)
+    record, = caplog.records
+    assert record.name == 'http_session_sqlite.store'
+    assert record.levelname == 'WARNING'
+    assert 'SQLiteStore created with TTL=0' in record.getMessage()
+    assert 'never expire' in record.getMessage()

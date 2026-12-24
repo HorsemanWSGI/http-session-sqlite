@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "http_session_sqlite"
+version = "0.1"
+description = "Session handling using SQLite as storage"
+authors = [
+    {name = "Souheil Chelfouh", email = "trollfot@gmail.com"},
+]
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["docs/LICENSE.txt"]
+keywords = ["HTTP", "Session", "SQLite"]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Internet :: WWW/HTTP :: WSGI",
+]
+dependencies = [
+    "http_session >= 0.3",
+    "cromlech.marshallers",
+]
+dynamic = ["readme"]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+    "freezegun",
+]
+
+[project.urls]
+Homepage = "https://github.com/HorsemanWSGI/http-session-sqlite"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+readme = {file = ["README.md", "docs/HISTORY.md"], content-type = "text/markdown"}
