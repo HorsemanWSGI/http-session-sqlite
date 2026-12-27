@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "http_session_sqlite"
-version = "0.1"
+version = "0.2"
 description = "Session handling using SQLite as storage"
 authors = [
     {name = "Souheil Chelfouh", email = "trollfot@gmail.com"},
@@ -22,8 +22,7 @@ classifiers = [
     "Topic :: Internet :: WWW/HTTP :: WSGI",
 ]
 dependencies = [
-    "http_session >= 0.3",
-    "cromlech.marshallers",
+    "http_session >= 0.5",
 ]
 dynamic = ["readme"]
 
@@ -31,6 +30,7 @@ dynamic = ["readme"]
 test = [
     "pytest",
     "freezegun",
+    "orjson",
 ]
 
 [project.urls]

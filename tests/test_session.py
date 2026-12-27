@@ -1,12 +1,25 @@
 import json
 import time
+import orjson
+import pickle
 import pytest
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
-from cromlech.marshallers import JSONMarshaller
 from freezegun import freeze_time
 from http_session import Session
 from http_session_sqlite.store import SQLiteStore
+
+
+class LegacyMarshaller:
+    """As those of `cromlech.marshallers`: a class, used without instance.
+    """
+    @staticmethod
+    def dumps(data):
+        return json.dumps(data)
+
+    @staticmethod
+    def loads(data):
+        return json.loads(data)
 
 
 @pytest.fixture
@@ -221,8 +234,25 @@ def test_failed_set_keeps_the_session(connection):
     assert store.get('test') == {'key': 'value'}
 
 
+@pytest.mark.parametrize(
+    'marshaller', [json, orjson, pickle, LegacyMarshaller])
+def test_marshallers(connection, marshaller):
+    store = SQLiteStore(connection, 300, marshaller=marshaller)
+    data = {'key': 'été ☀', 'list': [1, None, True], 'dict': {'a': 1.5}}
+    store.set('test', data)
+    assert store.get('test') == data
+
+
+def test_pickled_session(connection):
+    """The sessions of the previous versions raise an error.
+    """
+    SQLiteStore(connection, 300, marshaller=pickle).set('test', {'id': 1})
+    with pytest.raises(ValueError):
+        SQLiteStore(connection, 300).get('test')
+
+
 def test_marshaller(connection):
-    store = SQLiteStore(connection, 300, marshaller=JSONMarshaller)
+    store = SQLiteStore(connection, 300)
     store.set('test', {'id': 1})
     row, = store
     assert json.loads(row['data']) == {'id': 1}

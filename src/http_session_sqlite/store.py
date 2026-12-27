@@ -1,9 +1,8 @@
+import json
 import logging
 import time
 import typing as t
-from http_session.meta import Store, SessionData
-from cromlech.marshallers import (  # type: ignore[import-untyped]
-    Marshaller, PickleMarshaller)
+from http_session.meta import Marshaller, Store, SessionData
 from sqlite3 import Connection, Cursor, Row
 from threading import RLock
 
@@ -31,7 +30,7 @@ class SQLiteStore(Store):
     def __init__(self,
                  connection: Connection,
                  TTL: int,
-                 marshaller: t.Type[Marshaller] = PickleMarshaller) -> None:
+                 marshaller: Marshaller = json) -> None:
         if not TTL:
             logger.warning(
                 '%s created with TTL=%r: the sessions will never expire in '
